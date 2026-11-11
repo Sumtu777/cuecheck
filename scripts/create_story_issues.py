@@ -8,6 +8,7 @@ Needs the GitHub CLI (gh), signed in with `gh auth login`.
 """
 
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -34,18 +35,26 @@ def main() -> None:
     stories = read_stories(STORIES_FILE)
     print(f"Found {len(stories)} stories in {STORIES_FILE}")
 
-    for title, body in stories:
-        if not create:
+    if not create:
+        for title, _ in stories:
             print(f"- would create: {title}")
-            continue
-        subprocess.run(
-            ["gh", "issue", "create", "--repo", REPO, "--title", title,
+        print("Dry run only. Add --create to create the issues.")
+        return
+
+    # Use gh's full path, so a different program called "gh" earlier on PATH
+    # can't run instead (fixes Ruff S607).
+    gh = shutil.which("gh")
+    if gh is None:
+        sys.exit("GitHub CLI (gh) not found. Install it, then run `gh auth login`.")
+
+    for title, body in stories:
+        # Accepted (Ruff S603): the arguments come from our own reviewed stories file and
+        # are passed as a list, never through a shell, so they cannot inject commands.
+        subprocess.run(  # noqa: S603
+            [gh, "issue", "create", "--repo", REPO, "--title", title,
              "--label", LABEL, "--body-file", "-"],
             input=body, text=True, check=True,
         )
-
-    if not create:
-        print("Dry run only. Add --create to create the issues.")
 
 
 if __name__ == "__main__":
