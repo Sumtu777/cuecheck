@@ -1,6 +1,7 @@
 asgiref==3.13.0
 colorama==0.4.6
 Django==5.2.19
+hypothesis==6.170.15
 iniconfig==2.3.1
 packaging==26.3
 pluggy==1.7.0
@@ -9,5 +10,6 @@ pytest==9.2.0
 pytest-django==4.14.0
 python-dotenv==1.2.4
 ruff==0.17.4
+sortedcontainers==2.4.0
 sqlparse==0.6.1
 tzdata==2026.6
