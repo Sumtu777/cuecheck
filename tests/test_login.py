@@ -17,22 +17,22 @@ def maya(db):
     an editor with account
 
     """
-    return User.object.create_user(username= "maya", password= PASSWORD)
+    return User.objects.create_user(username= "maya", password= PASSWORD)
 
-def test_correct_details_show_my_project (client, maya): #US-1 AC1
+def test_correct_details_show_my_projects (client, maya): #US-01 AC1
     response = client.post(reverse("login"), 
                            {"username": "maya", "password": PASSWORD}, follow=True)
 
     assertContains(response, "My projects")
-    assert response.context["user"] == "maya"
+    assert response.context["user"] == maya
 
-def test_wrong_password_shows_error_and_dose_not_log_in(client, maya): #US-1 AC2
+def test_wrong_password_shows_error_and_does_not_log_in(client, maya): # US-01 AC2
     response = client.post(reverse("login"), {"username": "maya","password": "wrong-password"})
     
     assertContains(response, "Username or password is incorrect")
     assert not response.context["user"].is_authenticated
 
-def test_unknown_username_gets_the_same_message(client, db): #US-1 AC2
+def test_unknown_username_gets_the_same_message(client, db): # US-01 AC2
     """
     same massage for worng password and username 
     so no one can find out if the username exist
@@ -42,12 +42,12 @@ def test_unknown_username_gets_the_same_message(client, db): #US-1 AC2
 
     assertContains(response,  "Username or password is incorrect" )
 
-def test_porject_page_sends_visitor_to_login(client): #US-1 AC3
+def test_project_page_sends_visitor_to_login(client): # US-01 AC3
     response = client.get(reverse("project_list"))
 
     assertRedirects(response, reverse("login") + "?next=/")
 
-def test_log_out_returns_to_log_in(client, maya): #US-1 AC4
+def test_log_out_returns_to_log_in(client, maya): # US-01 AC4
     client.force_login(maya)
 
     response = client.post(reverse("logout"))
