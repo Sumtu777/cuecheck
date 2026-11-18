@@ -27,6 +27,7 @@ The limits are configurable, so later profiles can change them.
 - [ ] Given I have an account, when I enter the correct username and password, then I see my projects.
 - [ ] Given I enter a wrong password, when I submit, then I see "Username or password is incorrect" and I am not logged in.
 - [ ] Given I am not logged in, when I open any project page, then I am sent to the login page.
+- [ ] Given I am logged in, when I press Log out, then I am back on the login page.
 
 **Priority:** Must · **Estimate:** 2 · **Traces to:** FR-01 · **Sprint:** 2
 
