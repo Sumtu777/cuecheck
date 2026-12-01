@@ -2,7 +2,6 @@ from dataclasses import dataclass
 
 from core.parser import Caption
 
-
 ERROR = "error"
 WARNING = "warning"
 
