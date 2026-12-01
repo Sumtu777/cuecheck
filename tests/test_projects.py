@@ -23,10 +23,14 @@ def media_in_temp_folder(settings,tmp_path):
     settings.MEDIA_ROOT = tmp_path
 
 @pytest.fixture
-def logged_in(client, maya):
-    client.force_loin(maya)
-    return client
+def maya(db):
+    return User.objects.create_user(username="maya", password="a-long-test-password")
 
+
+@pytest.fixture
+def logged_in(client, maya):
+    client.force_login(maya)
+    return client
 
 @pytest.fixture
 
@@ -36,7 +40,7 @@ def jordans_project(db):
 
     """
     jordan = User.objects.create_user(username="jordan", password="another_long_password")
-    return Project.objects.created(owner=jordan, name="Secrat film", video="v.mp4", captions="c.srt")
+    return Project.objects.create(owner=jordan, name="Secret film", video="v.mp4", captions="c.srt")
 
 def make_video(name="clip.mp4", size=1000):
     return SimpleUploadedFile(name, b"\x00" * size, content_type="video/mp4")
@@ -52,7 +56,7 @@ def upload(client, video_file=None, caption_file = None):
 
     """
     return client.post(
-        reverse("project_creator"),
+        reverse("project_create"),
         {
             "name": "Week 1 lecture",
             "video": video_file or make_video(),
@@ -85,7 +89,7 @@ def test_project_page_shows_the_video(logged_in):
     upload(logged_in)
     project = Project.objects.get()
 
-    response = logged_in.get(reverse("project_detail", arg = [project.pk]))
+    response = logged_in.get(reverse("project_detail", args = [project.pk]))
 
     assertContains(response, "<video")
     assertContains(response, project.video.url)   

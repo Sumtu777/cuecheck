@@ -136,3 +136,8 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Uploaded videos and caption files (US-03). Never committed: media/ is in .gitignore.
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"

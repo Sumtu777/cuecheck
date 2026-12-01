@@ -1,9 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %} My projects {% endblock %}
+{% block title %}My projects{% endblock %}
 
 {% block content %}
-    <h1> My projects</h1>
-    <p> You have no projects yet. </p>
-
+  <h1>My projects</h1>
+  <p><a href="{% url 'project_create' %}">New project</a></p>
+  {% if projects %}
+    <ul>
+      {% for project in projects %}
+        <li><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>You have no projects yet.</p>
+  {% endif %}
 {% endblock %}

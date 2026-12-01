@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+  <h1>{{ project.name }}</h1>
+  <video src="{{ project.video.url }}" controls width="640"></video>
+  <p>Caption file: {{ project.captions.name }}</p>
+  <p><a href="{% url 'project_list' %}">Back to my projects</a></p>
+{% endblock %}
