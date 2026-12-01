@@ -103,8 +103,21 @@ def test_list_shows_only_my_projects(logged_in, jordans_project):  # US-01 AC1
     assertNotContains(response, "Secret film")
 
 
-def test_cannot_open_someone_elses_project(logged_in, jordans_project):  # US-02 AC2, 404 for now
+def test_someone_elses_project_says_access_denied(logged_in, jordans_project):  # US-02 AC2
     response = logged_in.get(reverse("project_detail", args=[jordans_project.pk]))
+
+    assertContains(response, "Access denied", status_code=403)
+    assertNotContains(response, "Secret film", status_code=403)
+
+
+def test_access_denied_is_logged(logged_in, jordans_project, caplog):  # US-02 AC2
+    logged_in.get(reverse("project_detail", args=[jordans_project.pk]))
+
+    assert f"maya tried to open project {jordans_project.pk}" in caplog.text
+
+
+def test_project_that_does_not_exist_is_not_found(logged_in):
+    response = logged_in.get(reverse("project_detail", args=[999]))
 
     assert response.status_code == 404
 
