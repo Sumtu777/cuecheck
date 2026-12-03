@@ -4,6 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
+from core.checks import ERROR, run_all_checks
+from core.parser import parse_srt
+
 from .forms import ProjectForm
 from .models import Project
 
@@ -42,9 +45,19 @@ def project_create(request):
         form = ProjectForm()
     return render(request, "captions/project_form.html", {"form": form})
 
-
 @login_required
 def project_detail(request, pk):
-    """One project with its video, for its owner only."""
+    """One project: its video and every problem in its captions (US-12)."""
     project = get_own_project(request, pk)
-    return render(request, "captions/project_detail.html", {"project": project})
+    result = parse_srt(project.caption_text())
+    problems = run_all_checks(result.captions)
+    error_count = len([issue for issue in problems if issue.severity == ERROR])
+    context = {
+        "project": project,
+        "caption_count": len(result.captions),
+        "unreadable": result.errors,
+        "problems": problems,
+        "error_count": error_count,
+        "warning_count": len(problems) - error_count,
+    }
+    return render(request, "captions/project_detail.html", context)

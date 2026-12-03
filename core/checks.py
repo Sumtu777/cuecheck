@@ -116,3 +116,22 @@ def check_line_length(captions: list[Caption], max_length: int = MAX_LINE_LENGTH
                     )
                 )
     return issues
+
+
+
+# US-12: every check together. Add check_display_time to this list once US-10 is merged.
+ALL_CHECKS = [check_line_count, check_line_length, check_reading_speed, check_neighbours]
+
+
+def problem_order(issue: Issue) -> tuple[int, int, int]:
+    """Sort key: errors (0) before warnings (1), then earliest first."""
+    severity_rank = 0 if issue.severity == ERROR else 1
+    return (severity_rank, issue.start_ms, issue.caption_number)
+
+
+def run_all_checks(captions: list[Caption]) -> list[Issue]:
+    """Run every check and list the problems: errors first, then warnings, each in time order."""
+    issues = []
+    for check in ALL_CHECKS:
+        issues.extend(check(captions))
+    return sorted(issues, key=problem_order)

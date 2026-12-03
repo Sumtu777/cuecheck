@@ -19,3 +19,9 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+
+    
+    def caption_text(self):
+        """The caption file as text. The upload form already checked it is UTF-8 (US-04)."""
+        with self.captions.open("rb") as file:
+            return file.read().decode("utf-8")

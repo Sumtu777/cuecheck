@@ -1,10 +1,42 @@
 {% extends "base.html" %}
+{% load timecode %}
 
 {% block title %}{{ project.name }}{% endblock %}
 
 {% block content %}
   <h1>{{ project.name }}</h1>
+  <p>{{ caption_count }} caption{{ caption_count|pluralize }}</p>
+
   <video src="{{ project.video.url }}" controls width="640"></video>
-  <p>Caption file: {{ project.captions.name }}</p>
+
+  <section class="problems" aria-labelledby="problems-heading">
+    <h2 id="problems-heading">Problems</h2>
+
+    {% if unreadable %}
+      <p>Some parts of the caption file could not be read:</p>
+      <ul>
+        {% for error in unreadable %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if problems %}
+      <p>{{ error_count }} error{{ error_count|pluralize }}, {{ warning_count }} warning{{ warning_count|pluralize }}</p>
+      <ol class="problem-list">
+        {% for issue in problems %}
+          <li class="problem problem-{{ issue.severity }}">
+            <span class="severity">{{ issue.severity|capfirst }}</span>
+            <span>Caption {{ issue.caption_number }}</span>
+            <span class="timecode">{{ issue.start_ms|timecode }}</span>
+            <span>{{ issue.message }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% elif not unreadable %}
+      <p class="no-problems">No problems found</p>
+    {% endif %}
+  </section>
+
   <p><a href="{% url 'project_list' %}">Back to my projects</a></p>
 {% endblock %}
