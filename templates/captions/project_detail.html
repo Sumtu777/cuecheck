@@ -5,7 +5,15 @@
 
 {% block content %}
   <h1>{{ project.name }}</h1>
+  <p class="status status-{{ project.status }}">{{ project.get_status_display }}</p>
   <p>{{ caption_count }} caption{{ caption_count|pluralize }}</p>
+
+  {% if project.can_be_edited %}
+    <form method="post" action="{% url 'project_submit' project.pk %}">
+      {% csrf_token %}
+      <button type="submit">Submit for review</button>
+    </form>
+  {% endif %}
 
   <video src="{{ project.video.url }}" controls width="640"></video>
 

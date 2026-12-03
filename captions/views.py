@@ -3,6 +3,7 @@ import logging
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from core.checks import ERROR, run_all_checks
 from core.parser import parse_srt
@@ -61,3 +62,15 @@ def project_detail(request, pk):
         "warning_count": len(problems) - error_count,
     }
     return render(request, "captions/project_detail.html", context)
+
+
+
+@login_required
+@require_POST
+def project_submit(request, pk):
+    """Send the captions for review (US-15): owner only, from Draft or Changes requested."""
+    project = get_own_project(request, pk)
+    if project.can_be_edited():
+        project.status = Project.Status.IN_REVIEW
+        project.save()
+    return redirect("project_detail", pk=project.pk)
