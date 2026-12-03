@@ -34,6 +34,40 @@ def check_line_count(captions: list[Caption], max_lines: int = MAX_LINES) -> lis
 
 
 
+MIN_GAP_MS = 80  # default rule profile: at least 80 ms between captions (2 frames at 25 fps)
+
+
+def issue_for(caption: Caption, severity: str, message: str) -> Issue:
+    """Build an Issue for one caption."""
+    return Issue(
+        caption_number=caption.number,
+        start_ms=caption.start_ms,
+        severity=severity,
+        message=message,
+    )
+
+
+def check_neighbours(captions: list[Caption], min_gap_ms: int = MIN_GAP_MS) -> list[Issue]:
+    """Compare each caption with the one before it: order, overlaps and gaps (US-11)."""
+    issues = []
+    for i in range(1, len(captions)):
+        previous = captions[i - 1]
+        current = captions[i]
+        if current.start_ms < previous.start_ms:
+            message = f"Out of order: starts before caption {previous.number}"
+            issues.append(issue_for(current, ERROR, message))
+        elif current.start_ms < previous.end_ms:
+            issues.append(issue_for(previous, ERROR, f"Overlaps caption {current.number}"))
+            issues.append(issue_for(current, ERROR, f"Overlaps caption {previous.number}"))
+        else:
+            gap = current.start_ms - previous.end_ms
+            if gap < min_gap_ms:
+                message = f"Gap of {gap} ms (minimum {min_gap_ms} ms)"
+                issues.append(issue_for(current, WARNING, message))
+    return issues
+
+
+
 MAX_CHARS_PER_SECOND = 17  # default rule profile: reading speed
 MAX_LINE_LENGTH = 42  # default rule profile: characters per line
 
