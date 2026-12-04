@@ -172,3 +172,108 @@ def test_caption_file_that_is_not_text_is_rejected(logged_in):  # US-04 AC3
 
     assertContains(response, "Caption files must be plain text")
     assert Project.objects.count() == 0
+
+
+
+# US-12: the problem list on the project page
+
+TOO_FAST = "1\n00:00:01,000 --> 00:00:03,000\n" + "a" * 25 + "\n" + "b" * 26 + "\n"
+TOO_LONG = "2\n00:00:04,000 --> 00:00:07,000\n" + "c" * 45 + "\n"
+PROBLEM_SRT = (TOO_FAST + "\n" + TOO_LONG).encode()  # a warning at 1 s, an error at 4 s
+
+
+def open_project_page(client):
+    project = Project.objects.get()
+    return client.get(reverse("project_detail", args=[project.pk]))
+
+
+def test_each_problem_shows_severity_caption_time_and_explanation(logged_in):  # US-12 AC1
+    upload(logged_in, caption_file=make_captions(content=PROBLEM_SRT))
+
+    response = open_project_page(logged_in)
+
+    assertContains(response, "Error")
+    assertContains(response, "Caption 2")
+    assertContains(response, "00:00:04,000")
+    assertContains(response, "Line 1 is 45 characters (limit 42)")
+
+
+def test_errors_are_listed_before_warnings(logged_in):  # US-12 AC2
+    upload(logged_in, caption_file=make_captions(content=PROBLEM_SRT))
+
+    page = open_project_page(logged_in).content.decode()
+
+    assert page.index("Line 1 is 45 characters") < page.index("Too fast to read")
+
+
+def test_clean_captions_say_no_problems_found(logged_in):  # US-12 AC3
+    upload(logged_in)
+
+    assertContains(open_project_page(logged_in), "No problems found")
+
+
+def test_unreadable_lines_are_shown_with_their_line_numbers(logged_in):  # US-06 in the app
+    upload(logged_in, caption_file=make_captions(content=b"1\n00:00:01 --> 00:00:02\nHello\n"))
+
+    response = open_project_page(logged_in)
+
+    assertContains(response, "Line 2: timestamp not recognised")
+    assertNotContains(response, "No problems found")
+
+
+
+# US-15: submit captions for review
+
+
+def test_new_project_starts_as_draft(logged_in):  # US-15
+    upload(logged_in)
+
+    assert Project.objects.get().status == Project.Status.DRAFT
+
+
+def test_submitting_moves_the_project_to_in_review(logged_in):  # US-15 AC1
+    upload(logged_in)
+    project = Project.objects.get()
+
+    response = logged_in.post(reverse("project_submit", args=[project.pk]))
+
+    project.refresh_from_db()
+    assert project.status == Project.Status.IN_REVIEW
+    assertRedirects(response, reverse("project_detail", args=[project.pk]))
+    assertContains(logged_in.get(reverse("project_detail", args=[project.pk])), "In review")
+
+
+def test_captions_in_review_cannot_be_edited_or_submitted_again(logged_in):  # US-15 AC2
+    upload(logged_in)
+    project = Project.objects.get()
+    logged_in.post(reverse("project_submit", args=[project.pk]))
+    project.refresh_from_db()
+
+    assert not project.can_be_edited()
+    page = logged_in.get(reverse("project_detail", args=[project.pk]))
+    assertNotContains(page, "Submit for review")
+
+
+@pytest.mark.parametrize(
+    ("status", "editable"),
+    [("draft", True), ("in_review", False), ("changes_requested", True), ("approved", False)],
+)
+def test_which_statuses_can_be_edited(status, editable):  # US-15 AC2
+    assert Project(status=status).can_be_edited() == editable
+
+
+def test_only_the_owner_can_submit(logged_in, jordans_project):  # US-15, US-02 AC2
+    response = logged_in.post(reverse("project_submit", args=[jordans_project.pk]))
+
+    assert response.status_code == 403
+    jordans_project.refresh_from_db()
+    assert jordans_project.status == Project.Status.DRAFT
+
+
+def test_submitting_needs_a_form_post(logged_in):  # security: changes only through a form
+    upload(logged_in)
+    project = Project.objects.get()
+
+    response = logged_in.get(reverse("project_submit", args=[project.pk]))
+
+    assert response.status_code == 405

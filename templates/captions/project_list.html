@@ -8,7 +8,7 @@
   {% if projects %}
     <ul>
       {% for project in projects %}
-        <li><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></li>
+        <li><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a> ({{ project.get_status_display }})</li>
       {% endfor %}
     </ul>
   {% else %}

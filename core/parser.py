@@ -118,3 +118,12 @@ def _parse_srt_block(block: list[str], first_line_no: int, number: int) -> Capti
 
     return Caption(number, start_ms, end_ms, text, first_line_no) 
                 
+
+
+
+def format_timestamp(ms: int) -> str:
+    """Turn milliseconds into an SRT time: 7200 -> '00:00:07,200'. The opposite of to_ms."""
+    hours, rest = divmod(ms, 3_600_000)
+    minutes, rest = divmod(rest, 60_000)
+    seconds, millis = divmod(rest, 1000)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d},{millis:03d}"
