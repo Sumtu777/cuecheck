@@ -21,7 +21,7 @@ def check_line_count(captions: list[Caption], max_lines: int = MAX_LINES) -> lis
     issues = []
     for caption in captions:
         line_count = len(caption.lines)
-    if line_count > max_lines:
+        if line_count > max_lines:
             issues.append(
                 Issue(
                     caption_number=caption.number,
