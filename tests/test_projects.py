@@ -277,3 +277,12 @@ def test_submitting_needs_a_form_post(logged_in):  # security: changes only thro
     response = logged_in.get(reverse("project_submit", args=[project.pk]))
 
     assert response.status_code == 405
+
+
+def test_project_page_shows_each_part_once(logged_in):  # regression: US-17 pasted them twice
+    upload(logged_in)
+
+    page = open_project_page(logged_in)
+
+    assertContains(page, "<video", count=1)
+    assertContains(page, "Submit for review", count=1)
