@@ -119,8 +119,52 @@ def check_line_length(captions: list[Caption], max_length: int = MAX_LINE_LENGTH
 
 
 
+MIN_DISPLAY_MS = 833  # default rule profile: at least 5/6 of a second on screen
+MAX_DISPLAY_MS = 7000  # and at most 7 seconds
+
+
+def seconds(ms: int) -> str:
+    """Show milliseconds as seconds without extra zeros: 500 -> "0.5", 7000 -> "7"."""
+    return f"{ms / 1000:g}"
+
+
+def check_display_time(
+    captions: list[Caption], min_ms: int = MIN_DISPLAY_MS, max_ms: int = MAX_DISPLAY_MS
+) -> list[Issue]:
+    """Flag captions shown too briefly to read, or for so long they linger (US-10).
+
+    Too brief is an error, because viewers can't read the caption at all.
+    Too long is a warning: the caption can still be read, it just stays too long.
+    """
+    issues = []
+    for caption in captions:
+        duration = caption.end_ms - caption.start_ms
+        if duration < min_ms:
+            severity = ERROR
+            message = f"On screen too briefly: {seconds(duration)} s (minimum {seconds(min_ms)} s)"
+        elif duration > max_ms:
+            severity = WARNING
+            message = f"On screen too long: {seconds(duration)} s (maximum {seconds(max_ms)} s)"
+        else:
+            continue  # within the limits, so nothing to flag; move on to the next caption
+        issues.append(
+            Issue(
+                caption_number=caption.number,
+                start_ms=caption.start_ms,
+                severity=severity,
+                message=message,
+            )
+        )
+    return issues
+
 # US-12: every check together. Add check_display_time to this list once US-10 is merged.
-ALL_CHECKS = [check_line_count, check_line_length, check_reading_speed, check_neighbours]
+ALL_CHECKS = [
+    check_line_count,
+    check_display_time,
+    check_line_length,
+    check_reading_speed,
+    check_neighbours,
+]
 
 
 def problem_order(issue: Issue) -> tuple[int, int, int]:
