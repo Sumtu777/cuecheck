@@ -8,8 +8,8 @@ from django.views.decorators.http import require_POST
 from core.checks import ERROR, run_all_checks
 from core.parser import parse_srt
 
-from .forms import ProjectForm
-from .models import Project
+from .forms import ProjectForm, ReviewForm
+from .models import Project, ReviewDecision
 
 security_log = logging.getLogger("cuecheck.security")
 
@@ -46,21 +46,25 @@ def project_create(request):
         form = ProjectForm()
     return render(request, "captions/project_form.html", {"form": form})
 
-@login_required
-def project_detail(request, pk):
-    """One project: its video and every problem in its captions (US-12)."""
-    project = get_own_project(request, pk)
+def problem_context(project):
+    """What the problem list needs: read the captions and run every check (US-12)."""
     result = parse_srt(project.caption_text())
     problems = run_all_checks(result.captions)
     error_count = len([issue for issue in problems if issue.severity == ERROR])
-    context = {
-        "project": project,
+    return {
         "caption_count": len(result.captions),
         "unreadable": result.errors,
         "problems": problems,
         "error_count": error_count,
         "warning_count": len(problems) - error_count,
     }
+
+
+@login_required
+def project_detail(request, pk):
+    """One project: its video and every problem in its captions (US-12)."""
+    project = get_own_project(request, pk)
+    context = {"project": project, **problem_context(project)}
     return render(request, "captions/project_detail.html", context)
 
 
@@ -74,3 +78,55 @@ def project_submit(request, pk):
         project.status = Project.Status.IN_REVIEW
         project.save()
     return redirect("project_detail", pk=project.pk)
+
+
+
+
+def get_project_to_review(request, pk):
+    """A project in review, for a reviewer who did not upload it. Anyone else is refused (US-16)."""
+    project = get_object_or_404(Project, pk=pk)
+    allowed = (
+        request.user.can_review()
+        and project.owner != request.user
+        and project.status == Project.Status.IN_REVIEW
+    )
+    if not allowed:
+        security_log.warning(
+            "Access denied: %s tried to review project %s", request.user.username, pk
+        )
+        raise PermissionDenied
+    return project
+
+
+@login_required
+def review_list(request):
+    """Projects waiting for review, for reviewers only (US-15 AC1, US-02)."""
+    if not request.user.can_review():
+        security_log.warning(
+            "Access denied: %s tried to open the review list", request.user.username
+        )
+        raise PermissionDenied
+    projects = Project.objects.filter(status=Project.Status.IN_REVIEW).exclude(owner=request.user)
+    return render(request, "captions/review_list.html", {"projects": projects})
+
+
+@login_required
+def project_review(request, pk):
+    """Approve the captions, or send them back with a comment (US-16)."""
+    project = get_project_to_review(request, pk)
+    if request.method == "POST":
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            ReviewDecision.objects.create(
+                project=project,
+                reviewer=request.user,
+                decision=form.cleaned_data["decision"],
+                comment=form.cleaned_data["comment"],
+            )
+            project.status = form.cleaned_data["decision"]
+            project.save()
+            return redirect("review_list")
+    else:
+        form = ReviewForm()
+    context = {"project": project, "form": form, **problem_context(project)}
+    return render(request, "captions/project_review.html", context)

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Waiting for review{% endblock %}
+
+{% block content %}
+  <h1>Waiting for review</h1>
+  {% if projects %}
+    <ul>
+      {% for project in projects %}
+        <li><a href="{% url 'project_review' project.pk %}">{{ project.name }}</a> by {{ project.owner.username }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nothing is waiting for review.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Review {{ project.name }}{% endblock %}
+
+{% block content %}
+  <h1>Review: {{ project.name }}</h1>
+  <p>Uploaded by {{ project.owner.username }}. {{ caption_count }} caption{{ caption_count|pluralize }}.</p>
+
+  <video src="{{ project.video.url }}" controls width="640"></video>
+
+  {% include "captions/_problems.html" %}
+
+  <h2>Your decision</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save decision</button>
+  </form>
+
+  <p><a href="{% url 'review_list' %}">Back to the review list</a></p>
+{% endblock %}
