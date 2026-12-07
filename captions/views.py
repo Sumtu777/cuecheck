@@ -2,7 +2,9 @@ import logging
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from core.checks import ERROR, run_all_checks
@@ -130,3 +132,18 @@ def project_review(request, pk):
         form = ReviewForm()
     context = {"project": project, "form": form, **problem_context(project)}
     return render(request, "captions/project_review.html", context)
+
+
+
+
+@login_required
+def project_download(request, pk):
+    """Download the captions as an SRT file, once they are approved (US-17)."""
+    project = get_own_project(request, pk)
+    if project.status != Project.Status.APPROVED:
+        security_log.warning(
+            "Refused: %s tried to download unapproved project %s", request.user.username, pk
+        )
+        raise PermissionDenied
+    filename = f"{slugify(project.name) or 'captions'}.srt"
+    return FileResponse(project.captions.open("rb"), as_attachment=True, filename=filename)

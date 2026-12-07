@@ -23,6 +23,19 @@
     </form>
   {% endif %}
 
+  {% if project.can_be_edited %}
+    <form method="post" action="{% url 'project_submit' project.pk %}">
+      {% csrf_token %}
+      <button type="submit">Submit for review</button>
+    </form>
+  {% endif %}
+
+  {% if project.status == "approved" %}
+    <p><a href="{% url 'project_download' project.pk %}">Download SRT</a></p>
+  {% endif %}
+
+  <video src="{{ project.video.url }}" controls width="640"></video>
+
   <video src="{{ project.video.url }}" controls width="640"></video>
 
   {% include "captions/_problems.html" %}
