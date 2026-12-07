@@ -27,8 +27,7 @@
     <p><a href="{% url 'project_download' project.pk %}">Download SRT</a></p>
   {% endif %}
 
-  <video src="{{ project.video.url }}" controls width="640"></video>
-
+    {% include "captions/_player.html" %}
   {% include "captions/_problems.html" %}
 
   <p><a href="{% url 'project_list' %}">Back to my projects</a></p>

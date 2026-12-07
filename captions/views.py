@@ -1,20 +1,25 @@
 import logging
+import re
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from core.checks import ERROR, run_all_checks
 from core.parser import parse_srt
+from core.webvtt import to_webvtt
 
 from .forms import ProjectForm, ReviewForm
 from .models import Project, ReviewDecision
 
 security_log = logging.getLogger("cuecheck.security")
 
+# "bytes=1000-1999" or "bytes=1000-": the part of the video the browser wants (US-13)
+RANGE = re.compile(r"bytes=(\d+)-(\d*)")
+MAX_PART_BYTES = 1024 * 1024  # 1 MB at most per request, so a big video is never read all at once
 
 def get_own_project(request, pk):
     """The project, but only for its owner. Anyone else is refused and logged (US-02 AC2)."""
@@ -147,3 +152,45 @@ def project_download(request, pk):
         raise PermissionDenied
     filename = f"{slugify(project.name) or 'captions'}.srt"
     return FileResponse(project.captions.open("rb"), as_attachment=True, filename=filename)
+
+
+
+def get_project_to_watch(request, pk):
+    """The owner can always watch their project. A reviewer can watch one they are reviewing."""
+    project = get_object_or_404(Project, pk=pk)
+    if project.owner == request.user:
+        return project
+    return get_project_to_review(request, pk)
+
+
+@login_required
+def project_captions(request, pk):
+    """The captions as WebVTT, so the browser can show them on the video (US-13)."""
+    project = get_project_to_watch(request, pk)
+    captions = parse_srt(project.caption_text()).captions
+    return HttpResponse(to_webvtt(captions), content_type="text/vtt; charset=utf-8")
+
+
+@login_required
+def project_video(request, pk):
+    """Send the video, in parts when the browser asks, so it can jump to any time (US-13)."""
+    project = get_project_to_watch(request, pk)
+    size = project.video.size
+    match = RANGE.fullmatch(request.headers.get("Range", ""))
+    if match is None:
+        response = FileResponse(project.video.open("rb"), content_type="video/mp4")
+    else:
+        start = int(match[1])
+        end = int(match[2]) if match[2] else size - 1
+        end = min(end, start + MAX_PART_BYTES - 1, size - 1)
+        if start > end:
+            response = HttpResponse(status=416)  # 416 = that part does not exist
+            response["Content-Range"] = f"bytes */{size}"
+            return response
+        with project.video.open("rb") as video:
+            video.seek(start)
+            part = video.read(end - start + 1)
+        response = HttpResponse(part, status=206, content_type="video/mp4")  # 206 = only a part
+        response["Content-Range"] = f"bytes {start}-{end}/{size}"
+    response["Accept-Ranges"] = "bytes"
+    return response

@@ -1,0 +1,5 @@
+{% load static %}
+<video id="player" src="{% url 'project_video' project.pk %}" controls width="640">
+  <track kind="captions" src="{% url 'project_captions' project.pk %}" srclang="en" label="English" default>
+</video>
+<script src="{% static 'js/player.js' %}" defer></script>
