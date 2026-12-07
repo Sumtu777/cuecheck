@@ -9,4 +9,5 @@ urlpatterns = [
     path("projects/<int:pk>/submit/", views.project_submit, name="project_submit"),
     path("projects/<int:pk>/review/", views.project_review, name="project_review"),
     path("reviews/", views.review_list, name="review_list"),
+    path("projects/<int:pk>/download/", views.project_download, name="project_download"),
 ]

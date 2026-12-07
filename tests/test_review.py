@@ -11,6 +11,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from accounts.models import User
 from captions.models import Project, ReviewDecision
+from core.parser import parse_srt
 
 SRT = b"1\n00:00:01,000 --> 00:00:02,000\nHello\n"
 
@@ -151,3 +152,48 @@ def test_only_projects_in_review_can_be_reviewed(client, maya, sam):  # US-16
     client.force_login(sam)
 
     assert review(client, project, "approved").status_code == 403
+
+
+    
+
+# US-17: download approved captions
+
+
+def test_approved_captions_download_as_valid_srt(client, maya):  # US-17 AC1
+    project = make_project(maya, status=Project.Status.APPROVED)
+    client.force_login(maya)
+
+    response = client.get(reverse("project_download", args=[project.pk]))
+
+    downloaded = b"".join(response.streaming_content).decode()
+    assert response["Content-Disposition"].startswith("attachment")
+    assert parse_srt(downloaded).errors == []
+    assert parse_srt(downloaded).captions == parse_srt(SRT.decode()).captions
+
+
+def test_approved_project_offers_the_download(client, maya):  # US-17 AC1
+    project = make_project(maya, status=Project.Status.APPROVED)
+    client.force_login(maya)
+
+    assertContains(client.get(reverse("project_detail", args=[project.pk])), "Download SRT")
+
+
+def test_download_is_not_offered_before_approval(client, maya):  # US-17 AC2
+    project = make_project(maya, status=Project.Status.IN_REVIEW)
+    client.force_login(maya)
+
+    assertNotContains(client.get(reverse("project_detail", args=[project.pk])), "Download")
+
+
+def test_direct_download_before_approval_is_refused(client, maya):  # US-17 AC2
+    project = make_project(maya, status=Project.Status.DRAFT)
+    client.force_login(maya)
+
+    assert client.get(reverse("project_download", args=[project.pk])).status_code == 403
+
+
+def test_someone_else_cannot_download(client, maya, sam):  # US-17, US-02 AC2
+    project = make_project(maya, status=Project.Status.APPROVED)
+    client.force_login(sam)
+
+    assert client.get(reverse("project_download", args=[project.pk])).status_code == 403
