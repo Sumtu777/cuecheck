@@ -92,7 +92,7 @@ def test_project_page_shows_the_video(logged_in):
     response = logged_in.get(reverse("project_detail", args = [project.pk]))
 
     assertContains(response, "<video")
-    assertContains(response, project.video.url)   
+    assertContains(response, reverse("project_video", args=[project.pk]))
 
 # only my own projects
 # US-01 AC1 "my projects

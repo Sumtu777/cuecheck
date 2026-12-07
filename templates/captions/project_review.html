@@ -6,7 +6,7 @@
   <h1>Review: {{ project.name }}</h1>
   <p>Uploaded by {{ project.owner.username }}. {{ caption_count }} caption{{ caption_count|pluralize }}.</p>
 
-  <video src="{{ project.video.url }}" controls width="640"></video>
+    {% include "captions/_player.html" %}
 
   {% include "captions/_problems.html" %}
 
