@@ -1,0 +1,29 @@
+{% load timecode %}
+<section class="problems" aria-labelledby="problems-heading">
+  <h2 id="problems-heading">Problems</h2>
+
+  {% if unreadable %}
+    <p>Some parts of the caption file could not be read:</p>
+    <ul>
+      {% for error in unreadable %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if problems %}
+    <p>{{ error_count }} error{{ error_count|pluralize }}, {{ warning_count }} warning{{ warning_count|pluralize }}</p>
+    <ol class="problem-list">
+      {% for issue in problems %}
+        <li class="problem problem-{{ issue.severity }}">
+          <span class="severity">{{ issue.severity|capfirst }}</span>
+          <span>Caption {{ issue.caption_number }}</span>
+          <span class="timecode">{{ issue.start_ms|timecode }}</span>
+          <span>{{ issue.message }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  {% elif not unreadable %}
+    <p class="no-problems">No problems found</p>
+  {% endif %}
+</section>

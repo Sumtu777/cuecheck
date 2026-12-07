@@ -38,3 +38,22 @@ class Project(models.Model):
     def can_be_edited(self):
         """Captions can change only before review, or after changes are requested (US-15)."""
         return self.status in (self.Status.DRAFT, self.Status.CHANGES_REQUESTED)
+
+
+
+class ReviewDecision(models.Model):
+    """A reviewer's decision on a project: the log of who decided what, and when (US-16)."""
+
+    DECISIONS = [
+        (Project.Status.APPROVED, "Approve"),
+        (Project.Status.CHANGES_REQUESTED, "Request changes"),
+    ]
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="decisions")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    decision = models.CharField(max_length=20, choices=DECISIONS)
+    comment = models.TextField(blank=True)
+    decided_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-decided_at"]  # newest first

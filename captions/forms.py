@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Project
+from .models import Project, ReviewDecision
 
 MAX_VIDEO_BYTES = 100 * 1024 * 1024  # 100 MB (US-04 AC2)
 
@@ -31,3 +31,18 @@ class ProjectForm(forms.ModelForm):
         except UnicodeDecodeError:
             raise forms.ValidationError("Caption files must be plain text") from None
         return captions
+
+
+
+class ReviewForm(forms.Form):
+    """A reviewer's decision, with a comment that is required when asking for changes (US-16)."""
+
+    decision = forms.ChoiceField(choices=ReviewDecision.DECISIONS, widget=forms.RadioSelect)
+    comment = forms.CharField(widget=forms.Textarea, required=False)
+
+    def clean(self):
+        cleaned = super().clean()
+        changes = cleaned.get("decision") == Project.Status.CHANGES_REQUESTED
+        if changes and not cleaned.get("comment", "").strip():
+            self.add_error("comment", "Say what needs to change")
+        return cleaned

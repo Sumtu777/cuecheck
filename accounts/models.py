@@ -10,4 +10,9 @@ class User(AbstractUser):
         REVIEWER = "reviewer", "Reviewer"
         ADMIN = "admin", "Admin"
 
+    
+    def can_review(self):
+        """Reviewers and admins may approve captions or request changes (US-02 AC1)."""
+        return self.role in (self.Role.REVIEWER, self.Role.ADMIN)
+
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.EDITOR)
