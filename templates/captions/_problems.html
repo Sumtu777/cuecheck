@@ -20,7 +20,7 @@
           <span>Caption {{ issue.caption_number }}</span>
           <button type="button" class="timecode" data-start-ms="{{ issue.start_ms }}"
                   aria-label="Jump the video to {{ issue.start_ms|timecode }}">{{ issue.start_ms|timecode }}</button>
-          <span>{{ issue.message }}</span>
+          <span class="message">{{ issue.message }}</span>
         </li>
       {% endfor %}
     </ol>
