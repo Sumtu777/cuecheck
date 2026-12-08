@@ -4,11 +4,14 @@
 
 {% block content %}
   <h1>My projects</h1>
-  <p><a href="{% url 'project_create' %}">New project</a></p>
+  <p><a class="button primary" href="{% url 'project_create' %}">New project</a></p>
   {% if projects %}
-    <ul>
+    <ul class="item-list">
       {% for project in projects %}
-        <li><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a> ({{ project.get_status_display }})</li>
+        <li>
+          <a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a>
+          <span class="status status-{{ project.status }}">{{ project.get_status_display }}</span>
+        </li>
       {% endfor %}
     </ul>
   {% else %}

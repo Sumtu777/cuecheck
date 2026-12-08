@@ -24,11 +24,13 @@
   {% endif %}
 
   {% if project.status == "approved" %}
-    <p><a href="{% url 'project_download' project.pk %}">Download SRT</a></p>
+    <p><a class="button primary" href="{% url 'project_download' project.pk %}">Download SRT</a></p>
   {% endif %}
 
+  <div class="workspace">
     {% include "captions/_player.html" %}
-  {% include "captions/_problems.html" %}
+    {% include "captions/_problems.html" %}
+  </div>
 
   <p><a href="{% url 'project_list' %}">Back to my projects</a></p>
 {% endblock %}
