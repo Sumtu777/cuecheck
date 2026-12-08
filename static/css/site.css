@@ -148,5 +148,6 @@ video { width: 100%; height: auto; background: #1E2127; border-radius: 8px; }
 
 .problem .timecode { min-height: 32px; padding: 0 8px; border-color: var(--line); font-family: var(--mono); font-size: 13px; font-weight: 500; }
 .problem .timecode:hover { border-color: var(--ink); }
+.problem .edit { margin-left: auto; font-weight: 600; }  /* pushed to the right */
 
 .no-problems { color: var(--ok); font-weight: 600; }
