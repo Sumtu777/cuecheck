@@ -6,12 +6,13 @@
   <h1>Review: {{ project.name }}</h1>
   <p>Uploaded by {{ project.owner.username }}. {{ caption_count }} caption{{ caption_count|pluralize }}.</p>
 
+  <div class="workspace">
     {% include "captions/_player.html" %}
-
-  {% include "captions/_problems.html" %}
+    {% include "captions/_problems.html" %}
+  </div>
 
   <h2>Your decision</h2>
-  <form method="post">
+  <form method="post" class="card">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Save decision</button>
