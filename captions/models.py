@@ -30,7 +30,10 @@ class Project(models.Model):
 
     
     def caption_text(self):
-        """The caption file as text. The upload form already checked it is UTF-8 (US-04)."""
+        """The captions as text: the newest edit (US-14), or else the uploaded file (US-04)."""
+        latest = self.revisions.first()
+        if latest is not None:
+            return latest.text
         with self.captions.open("rb") as file:
             return file.read().decode("utf-8")
 
@@ -57,3 +60,16 @@ class ReviewDecision(models.Model):
 
     class Meta:
         ordering = ["-decided_at"]  # newest first
+
+
+
+class CaptionRevision(models.Model):
+    """One saved edit of a project's captions: the whole file text after the change (US-14)."""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="revisions")
+    text = models.TextField()
+    edited_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]  # newest first

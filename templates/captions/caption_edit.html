@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Edit caption {{ caption.number }}{% endblock %}
+
+{% block content %}
+  <h1>Edit caption {{ caption.number }}</h1>
+  <p>{{ project.name }}. Saving keeps the old version and checks the captions again.</p>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+  </form>
+
+  <p><a href="{% url 'project_detail' project.pk %}">Cancel</a></p>
+{% endblock %}
