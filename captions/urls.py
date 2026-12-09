@@ -12,4 +12,5 @@ urlpatterns = [
     path("projects/<int:pk>/download/", views.project_download, name="project_download"),
     path("projects/<int:pk>/captions/", views.project_captions, name="project_captions"),
     path("projects/<int:pk>/video/", views.project_video, name="project_video"),
+    path("projects/<int:pk>/captions/<int:number>/edit/", views.caption_edit, name="caption_edit"),
 ]

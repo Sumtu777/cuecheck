@@ -1,19 +1,21 @@
+import io
 import logging
 import re
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from core.checks import ERROR, run_all_checks
-from core.parser import parse_srt
+from core.editing import replace_caption
+from core.parser import format_timestamp, parse_srt
 from core.webvtt import to_webvtt
 
-from .forms import ProjectForm, ReviewForm
-from .models import Project, ReviewDecision
+from .forms import CaptionForm, ProjectForm, ReviewForm
+from .models import CaptionRevision, Project, ReviewDecision
 
 security_log = logging.getLogger("cuecheck.security")
 
@@ -151,7 +153,8 @@ def project_download(request, pk):
         )
         raise PermissionDenied
     filename = f"{slugify(project.name) or 'captions'}.srt"
-    return FileResponse(project.captions.open("rb"), as_attachment=True, filename=filename)
+    srt = io.BytesIO(project.caption_text().encode("utf-8"))  # the newest edit (US-14)
+    return FileResponse(srt, as_attachment=True, filename=filename)
 
 
 
@@ -194,3 +197,39 @@ def project_video(request, pk):
         response["Content-Range"] = f"bytes {start}-{end}/{size}"
     response["Accept-Ranges"] = "bytes"
     return response
+
+
+
+@login_required
+def caption_edit(request, pk, number):
+    """Change one caption's times and text, saved as a new revision (US-14)."""
+    project = get_own_project(request, pk)
+    if not project.can_be_edited():
+        security_log.warning(
+            "Refused: %s tried to edit project %s while it is %s",
+            request.user.username, pk, project.status,
+        )
+        raise PermissionDenied
+    text = project.caption_text()
+    captions = parse_srt(text).captions
+    if not 1 <= number <= len(captions):
+        raise Http404
+    caption = captions[number - 1]
+
+    if request.method == "POST":
+        form = CaptionForm(request.POST)
+        if form.is_valid():
+            new_text = replace_caption(
+                text, caption, form.cleaned_data["start"], form.cleaned_data["end"],
+                form.cleaned_data["text"],
+            )
+            CaptionRevision.objects.create(project=project, text=new_text, edited_by=request.user)
+            return redirect("project_detail", pk=project.pk)
+    else:
+        form = CaptionForm(initial={
+            "start": format_timestamp(caption.start_ms),
+            "end": format_timestamp(caption.end_ms),
+            "text": "\n".join(caption.lines),
+        })
+    context = {"project": project, "caption": caption, "form": form}
+    return render(request, "captions/caption_edit.html", context)
