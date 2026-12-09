@@ -65,7 +65,7 @@ The limits are configurable, so later profiles can change them.
 
 **Acceptance criteria**
 - [ ] Given a valid SRT file with 120 captions, when I upload it, then CueCheck shows 120 captions with the correct start time, end time and text.
-- [ ] Given a valid WebVTT file, when I upload it, then every caption is read correctly.
+- [ ] Given a valid WebVTT file, when I upload it, then every caption is read correctly.(Cut this release: see the change log.)
 - [ ] Given a file with Windows line endings or a byte-order mark at the start, when I upload it, then it is read correctly.
 
 **Priority:** Must · **Estimate:** 5 · **Traces to:** FR-05 · **Sprint:** 2
@@ -145,17 +145,17 @@ The limits are configurable, so later profiles can change them.
 - [ ] Given I use only a keyboard, when I tab to a problem and press Enter, then the video jumps in the same way.
 
 **Priority:** Must · **Estimate:** 5 · **Traces to:** FR-13 · **Sprint:** 4
-
+Moved to Could-have on 27 November 2026; brought back on 7 December 2026 (see the change log).
 ## US-14 Edit a caption and check again
 **Story:** As an editor, I want to edit a caption's text and timing and run the checks again, so that I can confirm the problem is fixed.
 
 **Acceptance criteria**
 - [ ] Given a flagged caption, when I change its text or times and save, then the change is stored as a new revision.
-- [ ] Given I have saved changes, when I click "Check again", then the problem list updates and fixed problems disappear.
+- [ ] Given I have changed a caption, when I save, then the checks run again, the problem list updates and fixed problems disappear.
 - [ ] Given I enter an end time before the start time, when I save, then I see an error and the change is not saved.
 
 **Priority:** Must · **Estimate:** 5 · **Traces to:** FR-14 · **Sprint:** 4
-
+Removed from scope in early December; brought back on 7–8 December 2026 (see the change log).
 ## US-15 Submit captions for review
 **Story:** As an editor, I want to submit my captions for review, so that a second person checks them before they are published.
 
@@ -177,7 +177,7 @@ The limits are configurable, so later profiles can change them.
 
 ## US-17 Download approved captions
 **Story:** As an editor, I want to download approved captions as SRT or WebVTT, so that I can publish them with my video.
-
+**Note:** WebVTT download cut this release; SRT only.
 **Acceptance criteria**
 - [ ] Given approved captions, when I download them as SRT, then the file is valid, and CueCheck reads it back with no changes.
 - [ ] Given captions that are not approved, when I open the project, then the download option is not available.
