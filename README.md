@@ -141,8 +141,8 @@ All 118 tests should pass, and Ruff should report no problems.
 | Name | Role | GitHub username |
 | --- | --- | --- |
 | Tanvirul Islam Sumtu | Lead developer | [Sumtu777](https://github.com/Sumtu777) |
-| Disha [SURNAME] | Product Owner | [disha131004](https://github.com/disha131004) |
-| Tonmoy [SURNAME] | Scrum Master and QA | [tonmoybanik997](https://github.com/tonmoybanik997] |
+| Disha | Product Owner | [disha131004](https://github.com/disha131004) |
+| Tonmoy | Scrum Master and QA | [tonmoybanik997-code](https://github.com/tonmoybanik997-code) |
 
 ## Known limitations
 
