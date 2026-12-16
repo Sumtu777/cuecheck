@@ -3,8 +3,8 @@
 The automated tests can't check what happens in a real browser: the video, the keyboard and the screen size. These tests were run by hand to cover those gaps.
 
 - **Run by:** Tanvirul Islam Sumtu (lead developer)
-- **Date:** [FILL IN: the date you ran them]
-- **Browser:** [FILL IN: e.g. Microsoft Edge, with its version number]
+- **Date:** 9th December 2026
+- **Browser:**  Microsoft Edge
 - **Code:** `main` with all 118 automated tests passing
 - **Accounts:** `maya` (editor) and `sam` (reviewer), created on the test laptop
 - **Test media:** Tears of Steel, (CC) Blender Foundation, mango.blender.org, with a caption file containing known problems
